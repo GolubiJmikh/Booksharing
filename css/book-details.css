@@ -1,13 +1,9 @@
 
 :root {
   --c-dark: #1E0B36;
-  --c-grad-a: #1E0B36;
-  --c-grad-b: #8A4FFF;
   --c-accent: #34D1C2;
-  --c-lav: #B089FF;
   --c-shadow-violet: #8A4FFF;
   --c-card: #F1E9FF;
-  --c-chat: #A6EEE7;
 
   --radius: 4px;
   --radius-card: 22px;
@@ -37,13 +33,6 @@ img { max-width: 100%; display: block; }
 .container {
   width: min(var(--container), calc(100% - 48px));
   margin-inline: auto;
-}
-
-.visually-hidden {
-  position: absolute !important;
-  width: 1px; height: 1px;
-  padding: 0; margin: -1px; overflow: hidden;
-  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
 }
 
 /* --- Шапка и Футер --- */
@@ -147,14 +136,7 @@ img { max-width: 100%; display: block; }
   color: var(--c-dark);
   box-shadow: var(--shadow-accent);
 }
-.btn--lav {
-  background: var(--c-lav);
-  border-color: var(--c-dark);
-  color: var(--c-dark);
-  box-shadow: 0 6px 0 rgba(138,79,255,.45);
-}
 .btn--sm { height: 36px; padding: 0 14px; font-weight: 600; }
-.btn--wide { min-width: 240px; }
 
 .badge {
   padding: 0;
@@ -177,7 +159,7 @@ img { max-width: 100%; display: block; }
   fill: #bdbdbd;
   filter: drop-shadow(2px 2px 0 rgba(138,79,255,.25));
 }
-.icon-heart.is-active svg { fill: var(--c-shadow-violet); }
+[data-fav-toggle].is-active .icon-heart { color: #E63946; transform: scale(1.15); }
 
 /* --- Стили страницы книги (Details) --- */
 h1, h2, h3 { text-shadow: var(--shadow-title); }
@@ -202,12 +184,14 @@ main {
   flex: 1 0 auto; 
 }
 .main-cover {
-    width: auto;
-    height: 500px;
-  border-radius: 10px;
-  overflow: hidden;
-  border-radius: 4px;
+  width: 100%;
+  height: auto;
+  max-height: 500px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 4px 4px 0 0;
   transition: transform .2s ease;
+  transform-origin: center 250px;
 }
 .main-cover:hover { transform: scale(1.05); }
 
@@ -237,6 +221,7 @@ main {
   padding: 16px;
   gap: 10px;
 }
+.details-left { display: grid; grid-template-rows: 500px auto; align-content: start; gap: 0; }
 .owner {
   display: grid;
   gap: 10px;
@@ -249,26 +234,20 @@ main {
   object-fit: cover;
   box-shadow: 0 8px 0 rgba(52,209,194,.35);
 }
+.owner-rating { margin-top: -10px; }
 
 /* --- Модальное окно --- */
 .modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(30,11,54,.55);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
-  z-index: 50;
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  padding: 18px; background: rgba(30,11,54,.55);
+  visibility: hidden; opacity: 0; pointer-events: none;
 }
-.modal-backdrop.is-open { display: flex; }
+.modal-backdrop.is-open { visibility: visible; opacity: 1; pointer-events: auto; }
 .modal {
-  width: min(620px, 100%);
-  background: #fff;
-  border-radius: var(--radius-card);
-  border: 1px solid rgba(52,209,194,.65);
+  width: min(620px, 100%); padding: 18px; background: #fff;
+  border-radius: var(--radius-card); border: 1px solid rgba(52,209,194,.65);
   box-shadow: var(--shadow-accent);
-  padding: 18px;
 }
 .modal h3 { margin: 0 0 10px; }
 .modal p { margin: 0 0 16px; line-height: 1.45; }
@@ -309,7 +288,4 @@ main {
   .container { width: min(var(--container), calc(100% - 28px)); }
   .thumb { width: 60px; height: 60px; }
   .details-center { grid-column: 1 / -1; }
-}
-.details-section {
-  margin-top: 20px;
 }

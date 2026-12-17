@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Букшеринг — Страница книги</title>
+  <link rel="icon" href="assets/logo.png">
   <link rel="stylesheet" href="css/book-details.css" />
   <link rel="stylesheet" href="css/styles.css">
       <script src="js/main.js" defer></script>
@@ -18,14 +19,14 @@
                 <img src="assets/logo.png" alt="Лого">
             </a>
             <div class="header-center">
-                <form class="header-search">
-                    <input class="input" type="search" placeholder="Найти книгу..." />
+                <form class="header-search" data-header-search-form>
+                    <input class="input" type="search" name="q" placeholder="Найти книгу..." data-header-search aria-label="Найти книгу" />
                 </form>
                 <a class="btn btn--outline mobile-fav">
                     Избранное: <span class="badge" data-fav-count>0</span>
                 </a>
             </div>
-            <button class="menu-toggle" data-menu-toggle>
+            <button class="menu-toggle" data-menu-toggle aria-label="Меню">
                 <span></span><span></span><span></span>
             </button>
             <nav class="nav" data-nav>
@@ -40,13 +41,10 @@
     </header>
 
 <main class="container page-pad">
-  <section class="details-wrap">
-    <div class="details-grid">
+  <section class="details-wrap details-grid">
       <div class="card details-grid2">
       <div class="details-left">
-        <div class="main-cover">
-          <img data-main-cover src="assets/Дориан.jpg" alt="Портрет Дориана Грея — обложка">
-        </div>
+        <img class="main-cover" data-main-cover src="assets/Дориан.jpg" alt="Портрет Дориана Грея — обложка">
 
         <div class="thumbs" aria-label="Галерея фото">
           <button class="thumb" type="button" data-thumb data-src="assets/page.jpg" aria-label="Фото страницы">
@@ -66,21 +64,16 @@
         <h2>Оскар Уайльд</h2>
         <p class="year">Год издания: 2009</p>
 
-        <div class="description">
-          <p>«Портрет Дориана Грея» — история о молодом аристократе, который получил дар вечной юности ценой собственной души.</p>
-          <p>Книга в «читаном» состоянии. Из нюансов: корешок побит жизнью, а на страницах встречаются авторские подчеркивания важных мыслей. Подойдет тем, кто ищет книгу для чтения, а не для красоты на полке.</p>
-        </div>
+        <p>«Портрет Дориана Грея» — история о молодом аристократе, который получил дар вечной юности ценой собственной души.</p>
+        <p>Книга в «читаном» состоянии. Из нюансов: корешок побит жизнью, а на страницах встречаются авторские подчеркивания важных мыслей. Подойдет тем, кто ищет книгу для чтения, а не для красоты на полке.</p>
 
         <button style="font-size: 20px;" class="btn btn--sm btn--outline-dark" type="button" data-open-modal>Хочу прочитать</button>
       </div>
 </div>
-      <aside class="card details-right" aria-label="Действия">
-        <div class="owner">
+      <aside class="card details-right owner" aria-label="Действия">
           <img src="assets/avatar.jpg" alt="Аватар профиля">
-          <div class="owner-info">
-            <div class="owner-name" style="font-weight:800; font-size:20px;">Анатолий</div>
-            <div class="owner-rating" style="font-weight:700;">Рейтинг: 4.6</div>
-          </div>
+          <div class="owner-name" style="font-weight:800; font-size:20px;">Анатолий</div>
+          <div class="owner-rating" style="font-weight:700;">Рейтинг: 4.6</div>
 
           <a class="btn btn--sm btn--outline-dark" href="messages.html">Написать владельцу</a>
 
@@ -89,17 +82,14 @@
                   data-fav-toggle 
                   data-book-id="1" 
                   aria-label="Добавить в избранное">
-            <span>Добавить в избранное</span>
+            Добавить в избранное
             <span class="icon-heart" aria-hidden="true" style="display:grid; place-items:center;">
               <svg viewBox="0 0 24 24" width="20" height="20">
                 <path d="M12 21s-7.2-4.7-9.6-8.5C.2 9.1 1.6 5.6 5 4.7c2-.5 4 .3 5.1 2 1.1-1.7 3.1-2.5 5.1-2 3.4.9 4.8 4.4 2.6 7.8C19.2 16.3 12 21 12 21z" fill="currentColor"/>
               </svg>
             </span>
           </button>
-        </div>
       </aside>
-
-    </div>
   </section>
 </main>
 <!-- Modal -->
