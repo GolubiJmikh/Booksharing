@@ -19,27 +19,50 @@ const BOOKS = [
     cover: "assets/Преступл.jpg" },
 ];
 
-function getCheckedValues(name) {
-  return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
+/* ОПТИМИЗАЦИЯ 1: результаты повторяющихся запросов к DOM сохраняются */
+const domCache = {};
+
+function getCached(key, selector) {
+  if (!(key in domCache)) domCache[key] = document.querySelector(selector);
+  return domCache[key];
 }
 
+function getCheckedValues(name) {
+  const key = "inputs:" + name;
+  let inputs = domCache[key];
+  if (!inputs) {
+    inputs = domCache[key] = [...document.querySelectorAll(`input[name="${name}"]`)];
+  }
+  return inputs.filter(i => i.checked).map(i => i.value);
+}
+
+/* ОПТИМИЗАЦИЯ 1: поисковые строки (название + автор) вычисляются один раз
+   при загрузке, а не заново для каждой книги при каждом нажатии клавиши */
+const SEARCH_INDEX = BOOKS.map(b => ({
+  book: b,
+  haystack: (b.title + " " + b.author).toLowerCase(),
+}));
+
 function applyFilters() {
-  const q = (document.querySelector("[data-library-search]")?.value || "").trim().toLowerCase();
+  const q = (getCached("search", "[data-library-search]")?.value || "").trim().toLowerCase();
   const genres = new Set(getCheckedValues("genre"));
   const langs = new Set(getCheckedValues("lang"));
   const conds = new Set(getCheckedValues("cond"));
 
-  return BOOKS.filter(b => {
-    const matchesQ = !q || (b.title + " " + b.author).toLowerCase().includes(q);
-    const matchesGenre = genres.size === 0 || genres.has(b.genre);
-    const matchesLang = langs.size === 0 || langs.has(b.lang);
-    const matchesCond = conds.size === 0 || conds.has(b.cond);
-    return matchesQ && matchesGenre && matchesLang && matchesCond;
-  });
+  const result = SEARCH_INDEX
+    .filter(({ book: b, haystack }) => {
+      const matchesQ = !q || haystack.includes(q);
+      const matchesGenre = genres.size === 0 || genres.has(b.genre);
+      const matchesLang = langs.size === 0 || langs.has(b.lang);
+      const matchesCond = conds.size === 0 || conds.has(b.cond);
+      return matchesQ && matchesGenre && matchesLang && matchesCond;
+    })
+    .map(({ book }) => book);
+  return result;
 }
 
 function render(list) {
-  const grid = document.querySelector("[data-grid]");
+  const grid = getCached("grid", "[data-grid]");
   if (!grid) return;
 
   grid.innerHTML = list.map(b => `
@@ -77,13 +100,23 @@ function syncFromQueryString() {
   if (q && input) input.value = q;
 }
 
+/* ОПТИМИЗАЦИЯ 2 (Вариант А — Debounce): итоговый результат после паузы.
+   Поиск при вводе не пересчитывается на каждое нажатие клавиши. */
+function debounce(fn, delay) {
+    let timer;
+    return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), delay);
+    };
+}
+
 function wire() {
   const input = document.querySelector("[data-library-search]");
   const filters = document.querySelector("[data-filters]");
 
   const update = () => render(applyFilters());
 
-  input?.addEventListener("input", update);
+  input?.addEventListener("input", debounce(update, 300));
   filters?.addEventListener("change", update);
 
   syncFromQueryString();
@@ -91,8 +124,6 @@ function wire() {
 }
 
 document.addEventListener("DOMContentLoaded", wire);
-
-// Добавьте это в ваш файл js/main.js
 
 function initFilters() {
     const sidebar = document.querySelector('[data-filters]');
@@ -105,8 +136,6 @@ function initFilters() {
     }
 }
 
-// Не забудьте вызвать эту функцию внутри createHeader или DOMContentLoaded
 document.addEventListener('DOMContentLoaded', () => {
-    createHeader(); // Ваша существующая функция шапки
     initFilters();  // Инициализация сворачивания фильтров
 });

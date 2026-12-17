@@ -1,26 +1,41 @@
 (() => {
   const FAVORITES_KEY = "bs_favorites";
 
-  function getFavorites() {
-    try {
-      return JSON.parse(localStorage.getItem(FAVORITES_KEY)) ?? [];
-    } catch {
-      return [];
+  /* ОПТИМИЗАЦИЯ 1: список «Избранного» разбирается из localStorage один раз
+     и хранится в Set. Убраны повторные вызовы JSON.parse и линейный поиск
+     по массиву при каждой проверке каждой кнопки. */
+  let favoritesSet = null;
+
+  function getFavoritesSet() {
+    if (favoritesSet === null) {
+      let ids = [];
+      try {
+        ids = JSON.parse(localStorage.getItem(FAVORITES_KEY)) ?? [];
+      } catch {
+        ids = [];
+      }
+      favoritesSet = new Set(ids.map(String));
     }
+    return favoritesSet;
+  }
+
+  function getFavorites() {
+    return [...getFavoritesSet()];
   }
 
   function setFavorites(ids) {
-    localStorage.setItem(FAVORITES_KEY, JSON.stringify(ids));
+    favoritesSet = new Set(ids.map(String));
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favoritesSet]));
     updateFavoritesBadge();
   }
 
   function isFavorite(id) {
-    return getFavorites().includes(String(id));
+    return getFavoritesSet().has(String(id));
   }
 
   function toggleFavorite(id) {
     id = String(id);
-    const fav = new Set(getFavorites());
+    const fav = getFavoritesSet();
     if (fav.has(id)) fav.delete(id);
     else fav.add(id);
     setFavorites([...fav]);
@@ -28,15 +43,16 @@
   }
 
   function updateFavoritesBadge() {
-    const count = getFavorites().length;
+    const count = getFavoritesSet().size;
     document.querySelectorAll("[data-fav-count]").forEach(el => {
       el.textContent = count;
     });
   }
+
   function syncFavoriteButtons(root = document) {
+    const fav = getFavoritesSet();
     root.querySelectorAll("[data-fav-toggle]").forEach((btn) => {
-      const id = btn.getAttribute("data-book-id");
-      btn.classList.toggle("is-active", isFavorite(id));
+      btn.classList.toggle("is-active", fav.has(btn.getAttribute("data-book-id")));
     });
   }
 
@@ -53,10 +69,7 @@
         .forEach((b) => b.classList.toggle("is-active", active));
     });
 
-    document.querySelectorAll("[data-fav-toggle]").forEach((btn) => {
-      const id = btn.getAttribute("data-book-id");
-      btn.classList.toggle("is-active", isFavorite(id));
-    });
+    /* ОПТИМИЗАЦИЯ 1: один проход по кнопкам вместо двух одинаковых */
     syncFavoriteButtons(root);
   }
 
@@ -99,9 +112,6 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault(); // На всякий случай, если это ссылка или кнопка в форме
             toggle.classList.toggle('is-active');
             nav.classList.toggle('is-open');
-            
-            // Проверка в консоли (нажми F12 в браузере)
-            console.log('Меню открыто:', nav.classList.contains('is-open'));
         });
     } else {
         console.error('Ошибка: Кнопка или навигация не найдены в DOM');
